@@ -62,7 +62,7 @@ def gem_image(stone):  # not cached: photos added or re-cut later show up withou
         data = base64.b64encode(photo.read_bytes()).decode()
         return f'<img class="ia-gem" src="data:image/png;base64,{data}" alt="">'
     if (HERE / "static" / "stones" / f"{stone}.webp").exists():
-        return f'<img class="ia-gem" src="/app/static/stones/{stone}.webp" alt="" loading="lazy" decoding="async">'
+        return f'<img class="ia-gem" src="app/static/stones/{stone}.webp" alt="" loading="lazy" decoding="async">'
     return gems.gem_svg(stone, STONES[stone][0])
 
 

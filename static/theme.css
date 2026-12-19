@@ -1,10 +1,10 @@
 /* Infinity AI theme: a specimen case at night. Quiet graphite chrome; the gems and their ring gauges carry
    the colour. Fonts are self-hosted (SIL Open Font License, see static/fonts/OFL-*.txt). */
-@font-face { font-family: "Newsreader"; src: url("/app/static/fonts/newsreader-latin.woff2") format("woff2");
+@font-face { font-family: "Newsreader"; src: url("app/static/fonts/newsreader-latin.woff2") format("woff2");
   font-weight: 400 500; font-display: swap; }
-@font-face { font-family: "Hanken Grotesk"; src: url("/app/static/fonts/hanken-grotesk-latin.woff2") format("woff2");
+@font-face { font-family: "Hanken Grotesk"; src: url("app/static/fonts/hanken-grotesk-latin.woff2") format("woff2");
   font-weight: 400 600; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("/app/static/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+@font-face { font-family: "IBM Plex Mono"; src: url("app/static/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
   font-weight: 400; font-display: swap; }
 
 :root {
