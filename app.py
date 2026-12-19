@@ -20,6 +20,7 @@ import streamlit as st
 import files
 import gems
 import infinity
+import keyfile
 
 HERE = Path(__file__).parent
 STONES = {  # name: (colour, role, text colour on that colour with at least 4.5:1 contrast)
@@ -130,9 +131,9 @@ def gauntlet(states, quota, merging=False):
     sockets = []
     for i, (stone, (colour, role, _)) in enumerate(STONES.items()):
         state = states.get(stone, "idle")
-        used, allowance = quota[stone]
+        used, allowance = quota.get(stone) or (0, 0)
         share = min(used / allowance, 1) if allowance else 0
-        label = (f"{used:,}/{allowance:,} today" if allowance
+        label = ("demo" if stone not in quota else f"{used:,}/{allowance:,} today" if allowance
                  else f'{used:,} today<span class="sr-only">, no known daily limit</span>')
         css = {"picked": "is-picked", "flash": "is-picked is-flash", "answered": "is-answered",
                "routing": "is-picked", "merging": "is-picked", "merged": "is-answered",
@@ -401,6 +402,21 @@ with st.sidebar:
         names = ", ".join(sorted(VISITOR_KEYS.get(k, k) for k in st.session_state["api_keys"]))
         st.markdown(f'<p class="ia-notice">Live answers with {whose} keys: {html.escape(names)}</p>',
                     unsafe_allow_html=True)
+        if who == "visitor":
+            with st.expander("Save my keys"):
+                st.caption("Download your keys as a file locked with a passphrase. Nothing is kept on this server; "
+                           "next time, load the file under Load my keys.")
+                with st.form("save_keys", clear_on_submit=True, border=False):
+                    phrase = st.text_input("Passphrase (8+ characters)", type="password")
+                    if st.form_submit_button("Make keys file", use_container_width=True):
+                        try:
+                            st.session_state["keys_file"] = keyfile.encrypt(st.session_state["api_keys"], phrase)
+                        except keyfile.KeyFileError as e:
+                            st.error(str(e))
+                if st.session_state.get("keys_file"):
+                    st.download_button("Download keys file", st.session_state["keys_file"],
+                                       file_name="infinity-ai-keys.json", mime="application/json",
+                                       use_container_width=True, on_click=lambda: st.session_state.pop("keys_file"))
         if st.button("Forget keys (back to demo)", use_container_width=True):
             st.session_state.pop("api_keys", None)
             st.session_state.pop("who", None)
@@ -420,6 +436,20 @@ with st.sidebar:
                     else:
                         st.session_state["api_keys"], st.session_state["who"] = keys, "visitor"
                         st.rerun()
+        with st.expander("Load my keys"):
+            st.caption("Load a keys file you saved earlier. It is decrypted in this session's memory only.")
+            with st.form("load_keys", clear_on_submit=True, border=False):
+                upload = st.file_uploader("Keys file", type=["json"])
+                phrase = st.text_input("Passphrase", type="password", key="load_phrase")
+                if st.form_submit_button("Load keys", use_container_width=True):
+                    try:
+                        keys = keyfile.decrypt(upload.getvalue() if upload else b"", phrase, VISITOR_KEYS)
+                        if not keys:
+                            raise keyfile.KeyFileError("The file holds no usable keys.")
+                        st.session_state["api_keys"], st.session_state["who"] = keys, "visitor"
+                        st.rerun()
+                    except keyfile.KeyFileError as e:
+                        st.error(str(e))
         if owner_password:
             with st.expander("Owner"):
                 with st.form("owner", clear_on_submit=True, border=False):
@@ -450,8 +480,7 @@ if paid_models:
                 'paid models are asked first and cost money. Turn it off under <code>paid:</code> in config.yaml'
                 '</div>', unsafe_allow_html=True)
 
-quota = ({s: (n, 1000) for s, n in zip(STONES, (12, 7, 4, 3, 2, 15))} if demo  # sample meters in demo mode
-         else quotas(config))
+quota = {} if demo else quotas(config)  # demo: no counts, each meter just says "demo"
 stage = st.empty()
 stage.markdown(gauntlet({}, quota), unsafe_allow_html=True)
 

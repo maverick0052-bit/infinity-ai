@@ -51,7 +51,7 @@ Providers, their order and their limits are in `config.yaml`.
 
 ## Web app
 
-The web app starts in **demo mode**: it shows sample answers and calls no AI service. For real answers, a visitor pastes their own keys in the sidebar. Those keys stay in that browser session's memory only; they are never saved, logged or shown again.
+The web app starts in **demo mode**: it shows sample answers and calls no AI service. For real answers, a visitor pastes their own keys in the sidebar. Those keys stay in that browser session's memory only; they are never saved, logged or shown again. With **Save my keys** they can download their keys as a passphrase-encrypted file and load it on a later visit; the server never stores it.
 
 The owner's keys are used only after the owner types the password set in `DEMO_PASSWORD`. Without that secret, the owner's keys are never used. Live questions are rate-limited per session, and file uploads are available only in live mode.
 
