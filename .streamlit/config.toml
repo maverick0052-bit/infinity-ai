@@ -1,0 +1,11 @@
+[server]
+headless = true
+enableStaticServing = true
+maxUploadSize = 10  # MB per file, the same limit app.py checks
+
+[theme]  # Streamlit draws the sidebar and the chat bar itself, so they take these colours, not theme.css
+base = "dark"
+backgroundColor = "#0b0d14"
+secondaryBackgroundColor = "#1a1e28"
+textColor = "#eef0f5"
+primaryColor = "#eef0f5"

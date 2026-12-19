@@ -1,0 +1,90 @@
+# Infinity AI settings. Each stone tries its providers from top to bottom.
+# model:      the LiteLLM model name ("<provider>/<model id>").
+# key:        name of the environment variable in .env that holds the key (none = no key needed).
+# daily:      free requests per day, if known (for your information only; not enforced).
+# daily_limit: enforced: after this many requests in a day (Pacific time), Infinity AI skips the provider.
+#             Counted per model in usage.json, shared by every stone that uses that model.
+# trains_on_free_data: true / false / unknown, from the Training column of PROVIDERS.md (2026-12-19).
+#             --private uses only providers marked false (and Ollama on your own PC). A missing mark counts as unknown.
+#             Change a mark to false only after you have read that provider's privacy terms yourself.
+# shared:     keyless service used by everyone, rate-limited per IP address, so it is kept out of
+#             the first two places in every list.
+# api_base:   only for providers LiteLLM does not know by name.
+# first_token: seconds to wait for the first word before trying the next provider (default 8).
+#             Once words are flowing, an answer may take up to 60 seconds.
+# reasoning_effort: low = the model thinks less before answering (faster); used for soul, the judge.
+# vision:     true = the model accepts images. Set only where confirmed (2026-12-19): OpenRouter's and Kilo's
+#             public model APIs list "image" as an input of nemotron-3.5-super-vl:free; Google's model page lists
+#             Image input for gemini-3.8-flash. Cohere's model table says command-a-03-2025 is text only.
+# context:    input window in tokens, from the same sources. Attached document text is cut to fit it
+#             (providers without it are treated as 8000 tokens).
+# search:     "google" = Gemini searches the web itself; "tavily" = Infinity AI searches with Tavily first.
+# Model IDs checked on 2026-12-19 (see README, "Where the model names come from").
+# Order set by measured speed on 2026-12-19: Groq answered in about 1s, so it is first wherever it appears.
+# Gemini has first_token: 4, so when it is busy it falls through quickly; its free tier allows 20 requests a day.
+# The slow OpenRouter Nemotron 550b model is last wherever it appears.
+
+# Paid tier (optional, OFF by default). With enabled: true, each stone below tries these paid models first,
+# but only if their key (OPENAI_API_KEY or ANTHROPIC_API_KEY) is in .env. With no paid keys, nothing changes.
+# Paid calls cost money and are marked [PAID] in every output. Paid APIs do not train on your data by default
+# (each provider's API terms), hence trains_on_free_data: false; check the terms yourself.
+# Model IDs not tested live (no paid keys): Claude IDs from Anthropic's model list; gpt-5.4-mini from
+# OpenAI's model docs page (2026-12-19). Check them before you enable this.
+paid:
+  enabled: false
+  stones:
+    mind:
+      - {model: anthropic/claude-sonnet-5-5, key: ANTHROPIC_API_KEY, trains_on_free_data: false}
+      - {model: openai/gpt-5.4-mini, key: OPENAI_API_KEY, trains_on_free_data: false}
+    power:
+      - {model: anthropic/claude-sonnet-5-5, key: ANTHROPIC_API_KEY, trains_on_free_data: false}
+      - {model: openai/gpt-5.4-mini, key: OPENAI_API_KEY, trains_on_free_data: false}
+    space:
+      - {model: anthropic/claude-sonnet-5-5, key: ANTHROPIC_API_KEY, trains_on_free_data: false}
+    soul:
+      - {model: anthropic/claude-haiku-5-5, key: ANTHROPIC_API_KEY, trains_on_free_data: false}
+      - {model: openai/gpt-5.4-mini, key: OPENAI_API_KEY, trains_on_free_data: false}
+
+ollama_model: llama3.1:8b   # used when every cloud provider fails (text stones only)
+
+# Cloudflare is off for now because CLOUDFLARE_ACCOUNT_ID is not set (its lines start with #).
+stones:
+  power:
+    - {model: groq/openai/gpt-oss-120b, key: GROQ_API_KEY, daily: 1000, trains_on_free_data: unknown}
+    - {model: nvidia_nim/z-ai/glm-5.3-flash, key: NVIDIA_NIM_API_KEY, trains_on_free_data: true}
+#   - {model: cloudflare/@cf/openai/gpt-oss-120b, key: CLOUDFLARE_API_KEY}
+    - {model: openai/kilo-auto/free, api_base: "https://api.kilo.ai/api/gateway", trains_on_free_data: unknown, shared: true}
+    - {model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free, key: OPENROUTER_API_KEY, daily: 50, trains_on_free_data: unknown}
+
+  mind:
+    - {model: groq/openai/gpt-oss-120b, key: GROQ_API_KEY, daily: 1000, trains_on_free_data: unknown}
+    - {model: gemini/gemini-3.8-flash, key: GEMINI_API_KEY, first_token: 4, daily_limit: 20, trains_on_free_data: true}
+    - {model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b, key: NVIDIA_NIM_API_KEY, trains_on_free_data: true}
+    # Z.AI GLM-4.7-Flash left out: its exact API model ID is not published on docs.z.ai.
+    - {model: openrouter/openrouter/free, key: OPENROUTER_API_KEY, daily: 50, trains_on_free_data: unknown}
+
+  time:
+    - {model: groq/openai/gpt-oss-120b, key: GROQ_API_KEY, search: tavily, daily: 1000, trains_on_free_data: unknown}
+    - {model: gemini/gemini-3.8-flash, key: GEMINI_API_KEY, search: google, first_token: 4, daily_limit: 20, trains_on_free_data: true}
+    - {model: openrouter/openrouter/free, key: OPENROUTER_API_KEY, search: tavily, daily: 50, trains_on_free_data: unknown}
+
+  reality:
+    # Cloudflare is off until CLOUDFLARE_ACCOUNT_ID in .env holds your 32-character account ID (Cloudflare dashboard,
+    # Workers AI, "Account ID"). Then remove the # below so it goes first.
+#   - {model: cloudflare/@cf/black-forest-labs/flux-1-schnell, key: CLOUDFLARE_API_KEY}
+    # Pollinations: keyless and free, listed on free-for.dev; adds a small "pollinations.ai" mark. Your prompt is
+    # sent in the web address. Checked 2026-12-19 with one test request.
+    - {model: pollinations/flux, api_base: "https://image.pollinations.ai/prompt", trains_on_free_data: unknown, shared: true}
+
+  space:
+    - {model: openrouter/nvidia/nemotron-3.5-super-vl:free, key: OPENROUTER_API_KEY, daily: 50, trains_on_free_data: unknown, vision: true, context: 1000000}
+    - {model: gemini/gemini-3.8-flash, key: GEMINI_API_KEY, first_token: 4, daily_limit: 20, trains_on_free_data: true, vision: true, context: 1048576}
+    - {model: openai/nvidia/nemotron-3.5-super-vl:free, api_base: "https://api.kilo.ai/api/gateway", trains_on_free_data: unknown, shared: true, vision: true, context: 1000000}
+    - {model: cohere/command-a-03-2025, key: COHERE_API_KEY, trains_on_free_data: unknown, context: 256000}  # text only
+
+  soul:
+    - {model: groq/openai/gpt-oss-20b, key: GROQ_API_KEY, daily: 1000, reasoning_effort: low, trains_on_free_data: unknown}
+#   - {model: cloudflare/@cf/google/gemma-4-26b-a4b-it, key: CLOUDFLARE_API_KEY}
+    # added so the shared OVH service is not second; ID from OpenRouter's public model list (2026-12-19)
+    - {model: openrouter/google/gemma-4-31b-it:free, key: OPENROUTER_API_KEY, daily: 50, trains_on_free_data: unknown}
+    - {model: openai/gpt-oss-20b, api_base: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", reasoning_effort: low, trains_on_free_data: unknown, shared: true}

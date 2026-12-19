@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+images/
+usage.json
+calls.db
+HANDOFF.md
+PROGRESS.md
+assets/private/
+.streamlit/secrets.toml

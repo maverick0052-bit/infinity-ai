@@ -1,0 +1,181 @@
+/* Infinity AI theme: a specimen case at night. Quiet graphite chrome; the gems and their ring gauges carry
+   the colour. Fonts are self-hosted (SIL Open Font License, see static/fonts/OFL-*.txt). */
+@font-face { font-family: "Newsreader"; src: url("/app/static/fonts/newsreader-latin.woff2") format("woff2");
+  font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/app/static/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/app/static/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  font-weight: 400; font-display: swap; }
+
+:root {
+  --page: #0b0d14; --card: #11141c; --raised: #1a1e28; --hairline: rgba(238, 240, 245, .08);
+  --text: #eef0f5; --text-2: #a3a9b8; --muted: #8a91a3;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- Streamlit chrome ---------- */
+#MainMenu, footer, [data-testid="stToolbarActions"], [data-testid="stMainMenu"], [data-testid="stAppDeployButton"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"] { display: none !important; }
+.stApp { background: var(--page); color: var(--text); }
+header[data-testid="stHeader"] { background: transparent; }  /* kept: it holds the open-sidebar button on phones */
+.stApp, .stApp p, .stApp label, .stApp li, .stApp textarea, .stApp button, .stApp table,
+.stApp [data-testid="stMarkdownContainer"] { font-family: var(--sans); }
+[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent; }
+[data-testid="stMainBlockContainer"], .block-container { max-width: 880px; padding: 40px 32px 32px; }
+
+/* ---------- sidebar ---------- */
+[data-testid="stSidebar"] { background: var(--card); border-right: 1px solid var(--hairline); }
+[data-testid="stSidebarUserContent"] { padding: 0 20px 24px; }
+.stApp .ia-brand h1 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -.02em;
+  font-optical-sizing: auto; margin: 0 0 8px; padding: 0; color: var(--text); }
+.stApp .ia-brand p { font-size: 14px; line-height: 20px; color: var(--text-2); margin: 0 0 24px; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] { background: var(--raised); border: 1px solid var(--hairline);
+  border-radius: 8px; min-height: 40px; color: var(--text); transition: background-color .15s var(--ease); }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover { background: #232836; border-color: var(--hairline); color: var(--text); }
+[data-testid="stSidebar"] label:has(input[role="switch"]) p { font-size: 15px; color: var(--text); }
+.stApp .ia-notice { font-size: 14px; line-height: 20px; color: var(--text); margin: 8px 0; }
+.stApp .ia-note { color: var(--muted); font-size: 13px; line-height: 20px; max-width: 640px; margin-top: 16px; }
+.stApp .ia-empty { color: var(--text-2); font-size: 15px; line-height: 24px; text-align: center; margin: 32px 0 0; }
+
+/* ---------- the case: six sockets ---------- */
+.ia-gauntlet {
+  container-type: inline-size; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  padding: 24px 16px 20px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--card);
+}
+.ia-socket { --c: #eef0f5; text-align: center; }
+.ia-ring { position: relative; width: min(100%, 104px); aspect-ratio: 1; margin: 0 auto 12px; }
+.ia-ring svg.meter { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ia-ring .track { fill: none; stroke: var(--raised); stroke-width: 4; }
+.ia-ring .arc { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+.ia-ring::before {  /* live ring while a stone is being asked */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c); opacity: 0;
+  transition: opacity .3s var(--ease);
+}
+.ia-ring::after {  /* short white flash when one service fails and the next takes over */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--text); opacity: 0;
+}
+.ia-stone { position: absolute; inset: 18%; display: grid; place-items: center; transition: opacity .3s var(--ease); }
+.stApp .ia-gem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.stApp .ia-name { font-family: var(--sans); font-weight: 500; font-size: 16px; line-height: 20px; margin: 0; color: var(--text); }
+.stApp .ia-role { font-size: 14px; line-height: 20px; color: var(--text-2); margin: 4px 0 0; min-height: 20px; }
+.stApp .ia-state { font-size: 14px; line-height: 20px; font-weight: 500; margin: 12px 0 0; color: var(--text); }
+.stApp .ia-state::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c); margin-right: 8px; vertical-align: 1px; }
+.stApp .ia-quota { font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--muted);
+  margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+
+/* run states: each also has a text label, so colour is never the only signal */
+.ia-socket.is-picked .ia-ring::before { opacity: 1; animation: asking 1.6s var(--ease) infinite; }
+.ia-socket.is-answered .ia-ring::before { opacity: 1; }
+.ia-socket.is-dim .ia-stone, .ia-socket.is-dim .ia-ring svg { opacity: .3; }
+.stApp .ia-socket.is-dim .ia-state { color: var(--text-2); }
+.stApp .ia-socket.is-dim .ia-state::before { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+.ia-socket.is-flash .ia-ring::after { animation: flash .8s linear 1; }  /* 2 flashes in 0.8 s: under 3 per second */
+.ia-gauntlet.is-merging .is-answered .ia-stone { animation: converge 1.2s var(--ease) 1; }
+@keyframes asking { 50% { opacity: .35; } }
+@keyframes flash { 0%, 50%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
+@keyframes converge { 50% { transform: translateX(calc((2.5 - var(--i)) * 100cqi / 6)) scale(.6); } }
+.ia-routes { margin: 0 0 16px; padding: 0; list-style: none; }
+.stApp .ia-routes li { color: var(--text-2); font-size: 15px; line-height: 22px; margin: 0; }
+.ia-routes b { color: var(--text); font-weight: 500; }
+
+/* ---------- conversation ---------- */
+[data-testid="stChatMessage"] { background: transparent; padding: 0; gap: 12px; margin-top: 24px; }
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"],
+[data-testid="stChatMessageAvatarCustom"] { background: var(--raised); color: var(--text-2); border: 1px solid var(--hairline); border-radius: 8px; }
+[data-testid="stChatMessage"] img { border-radius: 8px; background: var(--raised); object-fit: contain; padding: 2px; }
+.stApp .ia-question { font-size: 16px; line-height: 24px; color: var(--text); margin: 4px 0 0; white-space: pre-wrap; }
+[data-testid="stExpander"] details, [data-testid="stExpander"] { border-color: var(--hairline); border-radius: 12px; background: var(--card); }
+[data-testid="stExpander"] summary p { font-size: 14px; color: var(--text-2); }
+/* run trace: one row per engine step, a dot in the stone's colour */
+.ia-trace { list-style: none; margin: 0; padding: 0; }
+.stApp .ia-step { display: flex; gap: 16px; justify-content: space-between; align-items: baseline;
+  padding: 6px 0 6px 20px; margin: 0; position: relative; font-size: 14px; line-height: 20px; color: var(--text); }
+.ia-step::before { content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ia-step:not(:last-child)::after { content: ""; position: absolute; left: 3.5px; top: 22px; bottom: -8px; width: 1px; background: var(--hairline); }
+.stApp .ia-step.ia-fail, .stApp .ia-step.ia-skip, .stApp .ia-step.ia-private, .stApp .ia-step.ia-wait { color: var(--text-2); }
+.ia-step.ia-fail::before, .ia-step.ia-skip::before { background: transparent; box-shadow: inset 0 0 0 1px var(--c); }
+.ia-step-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 50%; font-variant-numeric: tabular-nums; }
+.ia-step-meta span { margin-left: 8px; }
+.ia-trace + .ia-routes { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--hairline); }
+/* composer pinned at the bottom */
+[data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] { background: var(--page); }
+[data-testid="stBottomBlockContainer"] { max-width: 880px; padding: 12px 32px 24px; }
+[data-testid="stChatInput"] { background: var(--card); border: 1px solid var(--hairline); border-radius: 12px; }
+[data-testid="stChatInput"]:focus-within { border-color: var(--text-2); }
+.stApp [data-testid="stChatInput"] textarea:focus-visible { outline: none !important; }  /* the box border shows focus */
+[data-testid="stChatInput"] textarea { color: var(--text); font-size: 15px; }
+[data-testid="stChatInput"] textarea::placeholder { color: var(--muted); opacity: 1; }
+[data-testid="stBaseButton-primary"] { background: var(--text); color: var(--page); border: 0; border-radius: 8px; }
+[data-testid="stBaseButton-primary"]:hover { background: #d9dce4; color: var(--page); }
+[data-testid="stBaseButton-primary"] p { color: var(--page); font-weight: 500; }
+.stApp :focus-visible { outline: 2px solid var(--text) !important; outline-offset: 2px; }
+
+/* ---------- answer and receipts ---------- */
+.ia-answer { margin: 16px 0; }
+.ia-receipts { border: 0; padding: 0; }
+.stApp .ia-block { border-left: 2px solid var(--hairline); padding: 0 0 0 16px; margin: 0 0 16px; max-width: 72ch;
+  font-size: 15px; line-height: 24px; color: var(--text); }
+.ia-block:last-child { margin-bottom: 0; }
+.stApp .ia-block p { margin: 0 0 8px; font-size: 15px; line-height: 24px; }
+.stApp .ia-block p:last-child, .stApp .ia-block ul:last-child, .stApp .ia-block ol:last-child { margin-bottom: 0; }
+.stApp .ia-lead p:first-child { font-size: 17px; line-height: 28px; }  /* the direct answer, read first */
+.stApp .ia-block .ia-h { font-family: var(--sans); font-weight: 600; font-size: 16px; line-height: 24px;
+  margin: 0 0 8px; padding: 0; color: var(--text); }
+.stApp .ia-block ul, .stApp .ia-block ol { margin: 0 0 8px; padding-left: 20px; }
+.stApp .ia-block li { margin: 0 0 4px; font-size: 15px; line-height: 24px; }
+.stApp .ia-block li::marker { color: var(--muted); }
+.stApp .ia-block li ul { margin: 4px 0 0; }
+.ia-table { overflow-x: auto; margin: 4px 0 8px; }
+.stApp .ia-table table { border-collapse: collapse; border: 0; font-size: 14px; }
+.stApp .ia-table th, .stApp .ia-table td { border: 0; border-bottom: 1px solid var(--hairline); padding: 8px 16px 8px 0;
+  text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
+.stApp .ia-table th { color: var(--text-2); font-weight: 500; }
+.ia-dis { border: 1px solid var(--hairline); border-radius: 12px; background: var(--card); padding: 8px 16px 4px; margin: 0 0 8px; }
+.stApp .ia-dis td:first-child { color: var(--text); max-width: 40ch; }
+.stApp .ia-dis td { color: var(--text-2); }
+.ia-none { color: var(--muted); }
+.stApp .ia-block pre { white-space: pre-wrap; overflow-x: auto; max-width: 100%; background: var(--page);
+  border: 1px solid var(--hairline); border-radius: 8px; padding: 12px 16px; margin: 0; }
+.stApp .ia-block code { font-family: var(--mono); font-size: 13px; color: var(--text); background: var(--raised);
+  border-radius: 4px; padding: 0 4px; }
+.stApp .ia-block pre code { background: transparent; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 20px; }
+.ia-tag { display: inline-block; font-family: var(--mono); font-size: 12px; line-height: 18px; padding: 0 6px;
+  border-radius: 4px; margin: 0 2px; vertical-align: 1px; }
+.stApp .ia-disagree { border-left-color: var(--text-2); color: var(--text-2); }
+.ia-receipts { overflow-x: auto; }
+.stApp .ia-receipts table { width: 100%; border-collapse: collapse; border: 0; font-size: 14px; }
+.stApp .ia-receipts th, .stApp .ia-receipts td { border: 0; border-bottom: 1px solid var(--hairline); padding: 12px 12px 12px 0; text-align: left; }
+.stApp .ia-receipts th { color: var(--muted); font-weight: 500; }
+.stApp .ia-receipts td { color: var(--text); vertical-align: top; }
+.stApp .ia-receipts td:first-child { white-space: nowrap; }
+.stApp .ia-receipts tr:last-child td { border-bottom: 0; }
+.stApp .ia-receipts td.num, .stApp .ia-receipts td.model { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.stApp .ia-receipts thead, .stApp .ia-receipts tr { border: 0; }
+.stApp .ia-receipts .num { text-align: right; padding-right: 24px; }
+.stApp .ia-receipts .fail { color: var(--text-2); }
+.ia-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.ia-paid { font-family: var(--mono); font-size: 12px; color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 0 4px; }
+.stApp .ia-banner { border: 1px solid var(--hairline); background: var(--raised); border-radius: 12px; padding: 12px 16px; margin: 0 0 32px; color: var(--text); font-size: 15px; }
+[data-testid="stExpander"] { border-color: var(--hairline); border-radius: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- phone ---------- */
+@media (max-width: 720px) {
+  [data-testid="stMainBlockContainer"], .block-container { padding: 64px 16px 32px; }  /* top room: open-sidebar arrow */
+  [data-testid="stBottomBlockContainer"] { padding: 8px 16px 16px; }
+  .stApp .ia-role { display: none; }
+  .ia-ring { width: min(100%, 72px); }
+  .ia-gauntlet { grid-template-columns: repeat(3, 1fr); row-gap: 16px; padding: 20px 12px 16px; }
+  @keyframes converge { 50% { transform: translateX(calc((1 - var(--col)) * 100cqi / 3)) scale(.6); } }
+}
+
+/* hidden tab (set by a tiny script) and reduced motion: everything stands still */
+html.ia-hidden .stApp * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
+}
