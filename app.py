@@ -18,6 +18,7 @@ from pathlib import Path
 import streamlit as st
 
 import files
+import gems
 import infinity
 
 HERE = Path(__file__).parent
@@ -54,18 +55,15 @@ def theme_css():
 
 
 def gem_image(stone):  # not cached: photos added or re-cut later show up without a restart
-    """Your own cut-out photo (assets/private/<stone>.png) if present, else an original SVG gem."""
+    """A local photo override (assets/private/<stone>.png, never uploaded), else the published stone image
+    (static/stones/<stone>.webp, served by Streamlit), else a gem drawn in SVG."""
     photo = HERE / "assets" / "private" / f"{stone}.png"
     if photo.exists():
         data = base64.b64encode(photo.read_bytes()).decode()
         return f'<img class="ia-gem" src="data:image/png;base64,{data}" alt="">'
-    colour = STONES[stone][0]
-    return (f'<svg class="ia-gem" viewBox="0 0 40 40" aria-hidden="true">'
-            f'<polygon points="20,3 33,12 33,28 20,37 7,28 7,12" fill="{colour}"/>'
-            f'<polygon points="20,3 33,12 20,17 7,12" fill="#fff" fill-opacity=".38"/>'
-            f'<polygon points="7,12 20,17 20,37 7,28" fill="#000" fill-opacity=".18"/>'
-            f'<polygon points="20,17 33,12 33,28 20,37" fill="#000" fill-opacity=".05"/>'
-            f'<polygon points="14,10 20,7 24,9 18,12" fill="#fff" fill-opacity=".55"/></svg>')
+    if (HERE / "static" / "stones" / f"{stone}.webp").exists():
+        return f'<img class="ia-gem" src="/app/static/stones/{stone}.webp" alt="" loading="lazy" decoding="async">'
+    return gems.gem_svg(stone, STONES[stone][0])
 
 
 def setting(name):
@@ -80,11 +78,20 @@ def setting(name):
 def demo_council(question, config, attachments=None, **kw):
     """Demo mode: the same steps and result shape as infinity.council, with sample text. Calls no service."""
     stones = infinity.pick_stones(question)
+    if attachments and "space" not in stones:
+        stones = ["space"] + stones[:2]
+    if len(stones) < 2 and stones != ["reality"]:  # two stones, so the merge and Show disagreements can be seen
+        stones.append("power" if "power" not in stones else "mind")
     infinity.say(config, "[route] router picked: " + "; ".join(f"{s} (demo)" for s in stones))
     for s in stones:
         time.sleep(0.3)
         infinity.say(config, f"[ok] {s}: answered by demo/sample (0.0s)")
     answers = {s: DEMO_ANSWERS[s] for s in stones}
+    if attachments:
+        n = len(attachments)
+        answers["space"] = (f"Sample answer: with keys, the space stone would read your {n} attached "
+                            f"file{'s' if n > 1 else ''}. In demo mode they were checked on the server, kept in "
+                            "memory only, and not sent to any AI service.")
     if len(stones) > 1:
         infinity.say(config, "[ok] soul: answered by demo/sample (0.0s)")
     return {"answer": "\n\n".join(f"[{s}] {a}" for s, a in answers.items()),
@@ -367,8 +374,9 @@ st.html("<script>document.addEventListener('visibilitychange',()=>document.docum
         ".classList.toggle('ia-hidden',document.hidden));</script>", unsafe_allow_javascript=True)
 
 turns = st.session_state.setdefault("turns", [])  # finished exchanges, already rendered to HTML
-soul_photo = HERE / "assets" / "private" / "soul.png"
-BOT = str(soul_photo) if soul_photo.exists() else ":material/hexagon:"
+soul_photo = next((p for p in (HERE / "assets" / "private" / "soul.png", HERE / "static" / "stones" / "soul.webp")
+                   if p.exists()), None)
+BOT = str(soul_photo) if soul_photo else ":material/hexagon:"
 base_config = infinity.load_config()
 owner_password = setting("DEMO_PASSWORD")
 
@@ -442,27 +450,27 @@ if paid_models:
                 'paid models are asked first and cost money. Turn it off under <code>paid:</code> in config.yaml'
                 '</div>', unsafe_allow_html=True)
 
-quota = quotas(config)
+quota = ({s: (n, 1000) for s, n in zip(STONES, (12, 7, 4, 3, 2, 15))} if demo  # sample meters in demo mode
+         else quotas(config))
 stage = st.empty()
 stage.markdown(gauntlet({}, quota), unsafe_allow_html=True)
 
-msg = st.chat_input("Ask the stones", accept_file=False if demo else "multiple",  # the + button, live mode only
-                    file_type=None if demo else files.ALLOWED, max_upload_size=files.MAX_BYTES // 1048576,
-                    max_chars=MAX_QUESTION_CHARS)
-if demo and msg:
-    msg = type("Msg", (), {"text": str(msg if isinstance(msg, str) else msg.text), "files": []})()
+msg = st.chat_input("Ask the stones", accept_file="multiple", file_type=files.ALLOWED,  # the + button
+                    max_upload_size=files.MAX_BYTES // 1048576, max_chars=MAX_QUESTION_CHARS)
 if msg and msg.files:  # files wait for a Send click; until then they stay in memory (session state) only
-    ok, rejected = files.check_all([(f.name, f.getvalue()) for f in msg.files])
+    named = [(f.name, f.getvalue()) for f in msg.files]
+    ok, rejected = files.check_all(named)
+    bad = {n for n, _ in rejected}
     st.session_state.pending = {"question": msg.text.strip() or "Describe the attached files.",
-                                "attachments": ok, "rejected": rejected}
+                                "attachments": ok, "rejected": rejected,
+                                "names": [n for n, _ in named if n not in bad][:len(ok)]}
 elif msg and msg.text.strip():
     st.session_state.pop("pending", None)
     st.session_state.run = (msg.text.strip(), None)
 run = st.session_state.pop("run", None)
 pending = st.session_state.get("pending")
 if not turns and not run and not pending:
-    attach = "" if demo else "Use + to attach images or documents. "
-    st.markdown(f'<p class="ia-empty">Ask a question below. {attach}'
+    st.markdown('<p class="ia-empty">Ask a question below. Use + to attach images or documents. '
                 'You will see each step as the stones work on it.</p>', unsafe_allow_html=True)
 
 
@@ -527,6 +535,23 @@ def with_count(question, attachments):
     return question + (f" ({n} file{'s' if n > 1 else ''} attached)" if n else "")
 
 
+def preview_files(pending):
+    """Name, type and size of each checked file, with a thumbnail or the start of its text. Memory only."""
+    for name, a in zip(pending.get("names") or [], pending["attachments"]):
+        size = f"{len(a.data) / 1024:,.0f} KB"
+        kind = a.mime if a.kind == "image" else "document"
+        st.markdown(f'<p class="ia-notice"><b>{html.escape(name)}</b> · {kind} · {size}</p>', unsafe_allow_html=True)
+        if a.kind == "image":
+            try:
+                st.image(a.data, width=160)
+            except Exception:  # an image Pillow cannot draw: the check already passed, so just skip the thumbnail
+                pass
+        else:
+            text = " ".join(a.text.split())[:300]
+            st.markdown(f'<p class="ia-notice">{html.escape(text)}{"…" if len(a.text) > 300 else ""}</p>',
+                        unsafe_allow_html=True)
+
+
 def show_pending(pending):
     """A question with files: say where they would go, and wait for Send. Nothing has been sent yet."""
     with st.chat_message("user", avatar=":material/person:"):
@@ -539,14 +564,19 @@ def show_pending(pending):
             st.markdown('<p class="ia-notice">Nothing was sent. Attach only allowed files and ask again.</p>',
                         unsafe_allow_html=True)
             return
-        try:
-            targets = infinity.file_targets(infinity.private_only(quiet) if private else quiet, "space",
-                                            pending["attachments"])
-        except files.FileRejected as e:
-            st.error(str(e))
-            return
-        st.markdown(f'<p class="ia-notice">Your file will be sent to: {html.escape(", ".join(targets))}.</p>',
-                    unsafe_allow_html=True)
+        if demo:
+            preview_files(pending)
+            st.markdown('<p class="ia-notice">Demo mode: this file is not sent to any AI service.</p>',
+                        unsafe_allow_html=True)
+        else:
+            try:
+                targets = infinity.file_targets(infinity.private_only(quiet) if private else quiet, "space",
+                                                pending["attachments"])
+            except files.FileRejected as e:
+                st.error(str(e))
+                return
+            st.markdown(f'<p class="ia-notice">Your file will be sent to: {html.escape(", ".join(targets))}.</p>',
+                        unsafe_allow_html=True)
         send, cancel, _ = st.columns([1, 1, 4])
         if send.button("Send", type="primary", use_container_width=True):
             st.session_state.run = (pending["question"], pending["attachments"])
@@ -573,7 +603,7 @@ def answer(question, attachments):
         started_at, started = datetime.now().timestamp(), time.perf_counter()
         out, states, log = run_council(question, config, private, show, quota, attachments)
         took = time.perf_counter() - started
-        stage.markdown(gauntlet(states, quotas(config)), unsafe_allow_html=True)
+        stage.markdown(gauntlet(states, quota if demo else quotas(config)), unsafe_allow_html=True)
         result = out.get("result")
         trace = trace_html(log.splitlines())
         if result:
@@ -596,7 +626,7 @@ def answer(question, attachments):
 
 for i, t in enumerate(turns):
     show_turn(t, i)
-wait = run and not demo and rate_limited()
+wait = run and (not demo or run[1]) and rate_limited()  # demo uploads are limited too: parsing costs CPU
 if wait:
     st.warning(wait)
 elif run:

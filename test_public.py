@@ -100,3 +100,25 @@ def test_engine_uses_the_callers_keys_not_the_environment(monkeypatch, capsys):
 
 def test_redact_hides_visitor_keys():
     assert "visitor-key-111" not in infinity.redact("bad key visitor-key-111", {"keys": {"X": "visitor-key-111"}})
+
+
+def test_demo_upload_shows_a_preview_and_sends_nothing(offline):
+    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at.chat_input[0].upload("notes.txt", b"hello from the file", "text/plain").set_value("summarise").run()
+    page = text_of(at)
+    assert "notes.txt" in page and "hello from the file" in page and "not sent to any AI service" in page
+    next(b for b in at.button if b.label == "Send").click().run()
+    assert not at.exception and "1 attached file" in text_of(at)
+
+
+def test_demo_upload_still_checks_the_content(offline):
+    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at.chat_input[0].upload("fake.png", b"%PDF-1.4 not a picture", "image/png").set_value("look").run()
+    assert any("content is not" in e.value for e in at.error)
+
+
+def test_demo_disagreements_use_the_sample_table(offline):
+    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at.chat_input[0].set_value("Is 221 prime?").run()
+    next(b for b in at.button if b.label == "Show disagreements").click().run()
+    assert not at.exception and "Agreement: mixed" in text_of(at)

@@ -174,6 +174,20 @@ header[data-testid="stHeader"] { background: transparent; }  /* kept: it holds t
   @keyframes converge { 50% { transform: translateX(calc((1 - var(--col)) * 100cqi / 3)) scale(.6); } }
 }
 
+/* drawn gems: slow float, a glint across the facets, a halo that glows while the stone works (transform and opacity only) */
+.stApp svg.ia-gem { overflow: visible; }
+.ia-gem .ia-cut { animation: gem-float 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1s); }
+.ia-gem .ia-glint { animation: glint 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.15s); opacity: 0; }
+.ia-gem .ia-halo { opacity: .3; transition: opacity .4s var(--ease); }
+.ia-gem .ia-spark { animation: spark 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.15s); }
+.ia-socket.is-picked .ia-halo { animation: halo 1.6s ease-in-out infinite; }
+.ia-socket.is-answered .ia-halo { opacity: .75; }
+.ia-socket.is-dim .ia-halo { opacity: 0; }
+@keyframes gem-float { 50% { transform: translateY(-3px); } }
+@keyframes glint { 0% { transform: translateX(0); opacity: 0; } 6% { opacity: 1; } 22% { transform: translateX(180px); opacity: 0; } 100% { transform: translateX(180px); opacity: 0; } }
+@keyframes spark { 0%, 18%, 100% { opacity: .2; } 22% { opacity: 1; } 30% { opacity: .2; } }
+@keyframes halo { 50% { opacity: .95; } }
+
 /* hidden tab (set by a tiny script) and reduced motion: everything stands still */
 html.ia-hidden .stApp * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {

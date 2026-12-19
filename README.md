@@ -76,6 +76,10 @@ The tests run offline and use no keys.
 - Some free providers may use prompts for training. Do not send personal or confidential data.
 - On a shared host, the call log and daily counters reset when the app restarts.
 
+## Images
+
+The stone images in `static/stones/` are used for illustration and will be removed on request. If they are missing, the app draws its own gems.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

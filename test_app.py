@@ -90,3 +90,10 @@ def test_files_from_the_plus_button_wait_for_send(monkeypatch):
     assert "nemotron-3.5-super-vl" in notice and not seen  # shown first, not sent yet
     next(b for b in at.button if b.label == "Send").click().run()
     assert not at.exception and len(seen) == 1 and seen[0]["attachments"][0].text == "hello"
+
+
+def test_drawn_gems_are_one_line_svg_for_every_stone():
+    import gems
+    for stone in gems.CUTS:
+        svg = gems.gem_svg(stone, "#2E86DE")
+        assert svg.startswith('<svg class="ia-gem"') and svg.endswith("</svg>") and "\n" not in svg
