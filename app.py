@@ -461,7 +461,8 @@ elif msg and msg.text.strip():
 run = st.session_state.pop("run", None)
 pending = st.session_state.get("pending")
 if not turns and not run and not pending:
-    st.markdown('<p class="ia-empty">Ask a question below. Use + to attach images or documents. '
+    attach = "" if demo else "Use + to attach images or documents. "
+    st.markdown(f'<p class="ia-empty">Ask a question below. {attach}'
                 'You will see each step as the stones work on it.</p>', unsafe_allow_html=True)
 
 
