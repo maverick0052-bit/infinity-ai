@@ -61,7 +61,7 @@ def test_page_shows_only_the_picture_with_a_download_button(monkeypatch, tmp_pat
     monkeypatch.setattr(infinity, "council", lambda q, c, **kw: {
         "answer": "[reality] Picture ready", "receipts": [], "routes": [("reality", "r")], "text": "",
         "question": q, "answers": {"reality": picture}})
-    at = AppTest.from_file("app.py", default_timeout=60)
+    at = AppTest.from_file("../app.py", default_timeout=60)
     at.session_state["api_keys"], at.session_state["who"] = {"GROQ_API_KEY": "k" * 12}, "visitor"
     at.run()
     at.chat_input[0].set_value("Draw a cat").run()

@@ -56,7 +56,7 @@ def test_unknown_key_names_are_dropped():
 
 def test_page_offers_save_and_demo_meters_show_no_counts():
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     stage = next(m.value for m in at.markdown if m.value.startswith('<section class="ia-gauntlet'))
     assert "today" not in stage and stage.count(">demo</p>") == 6
     at.session_state["api_keys"], at.session_state["who"] = KEYS, "visitor"

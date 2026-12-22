@@ -62,7 +62,7 @@ def test_judge_no_longer_writes_a_disagreement_line(monkeypatch):
 
 def live_app(keys=None):
     """The page in live mode, as after a visitor pasted keys (demo mode is the default)."""
-    at = AppTest.from_file("app.py", default_timeout=60)
+    at = AppTest.from_file("../app.py", default_timeout=60)
     at.session_state["api_keys"] = keys or {"GROQ_API_KEY": "k" * 12}
     at.session_state["who"] = "visitor"
     return at.run()

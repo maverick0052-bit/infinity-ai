@@ -24,7 +24,7 @@ def text_of(at):
 
 def test_demo_mode_is_the_default_and_calls_nothing(offline, monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "owner-key-123456")  # the owner's key is set, but must not be used
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     assert "Demo mode" in text_of(at)
     at.chat_input[0].set_value("Write a python function").run()
     assert not at.exception
@@ -37,7 +37,7 @@ def test_visitor_keys_switch_to_live_and_are_never_shown(monkeypatch):
     seen = []
     monkeypatch.setattr(infinity, "council", lambda q, c, **kw: seen.append(c["keys"]) or {
         "answer": "[mind] real", "receipts": [], "routes": [("mind", "r")], "text": ""})
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     at.text_input(key="in_GROQ_API_KEY").input("visitor-key-987654")
     next(b for b in at.button if b.label == "Use these keys").click().run()
     assert at.session_state["who"] == "visitor"
@@ -51,7 +51,7 @@ def test_visitor_keys_switch_to_live_and_are_never_shown(monkeypatch):
 def test_owner_keys_need_the_password(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "correct-horse")
     monkeypatch.setenv("GROQ_API_KEY", "owner-key-123456")
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     password = next(t for t in at.text_input if t.label == "Password")
     password.input("wrong")
     next(b for b in at.button if b.label == "Unlock").click().run()
@@ -63,7 +63,7 @@ def test_owner_keys_need_the_password(monkeypatch):
 
 def test_no_password_set_means_no_owner_unlock(monkeypatch):
     monkeypatch.delenv("DEMO_PASSWORD", raising=False)
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     assert not any(t.label == "Password" for t in at.text_input)
 
 
@@ -71,7 +71,7 @@ def test_live_questions_are_rate_limited(monkeypatch):
     seen = []
     monkeypatch.setattr(infinity, "council", lambda q, c, **kw: seen.append(q) or {
         "answer": "[mind] ok", "receipts": [], "routes": [("mind", "r")], "text": ""})
-    at = AppTest.from_file("app.py", default_timeout=60)
+    at = AppTest.from_file("../app.py", default_timeout=60)
     at.session_state["api_keys"], at.session_state["who"] = {"GROQ_API_KEY": "k" * 12}, "visitor"
     at.run()
     at.chat_input[0].set_value("one").run()
@@ -103,7 +103,7 @@ def test_redact_hides_visitor_keys():
 
 
 def test_demo_upload_shows_a_preview_and_sends_nothing(offline):
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     at.chat_input[0].upload("notes.txt", b"hello from the file", "text/plain").set_value("summarise").run()
     page = text_of(at)
     assert "notes.txt" in page and "hello from the file" in page and "not sent to any AI service" in page
@@ -112,13 +112,13 @@ def test_demo_upload_shows_a_preview_and_sends_nothing(offline):
 
 
 def test_demo_upload_still_checks_the_content(offline):
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     at.chat_input[0].upload("fake.png", b"%PDF-1.4 not a picture", "image/png").set_value("look").run()
     assert any("content is not" in e.value for e in at.error)
 
 
 def test_demo_disagreements_use_the_sample_table(offline):
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     at.chat_input[0].set_value("Is 221 prime?").run()
     next(b for b in at.button if b.label == "Show disagreements").click().run()
     assert not at.exception and "Agreement: mixed" in text_of(at)

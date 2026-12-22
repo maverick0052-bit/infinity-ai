@@ -10,7 +10,7 @@ AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 def live_app(keys=None):
     """The page in live mode, as after a visitor pasted keys (demo mode is the default)."""
-    at = AppTest.from_file("app.py", default_timeout=60)
+    at = AppTest.from_file("../app.py", default_timeout=60)
     at.session_state["api_keys"] = keys or {"GROQ_API_KEY": "k" * 12}
     at.session_state["who"] = "visitor"
     return at.run()
@@ -20,7 +20,7 @@ def test_app_loads_without_calls(monkeypatch):
     def no_calls(**kw):
         raise AssertionError("the page called a provider while loading")
     monkeypatch.setattr(infinity.litellm, "completion", no_calls)
-    at = AppTest.from_file("app.py", default_timeout=60).run()
+    at = AppTest.from_file("../app.py", default_timeout=60).run()
     assert not at.exception
     assert any("Infinity AI" in m.value for m in at.markdown)
 
